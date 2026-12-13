@@ -12,7 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.*
-import com.fleaudie.novashop.feature.home.HomeRoute
+import com.fleaudie.novashop.feature.discovery.DiscoveryRoute
+import androidx.navigation.toRoute
 import com.fleaudie.novashop.feature.onboarding.*
 import com.fleaudie.novashop.feature.common.PlaceholderScreen
 import com.fleaudie.novashop.core.designsystem.components.NovaBottomBar
@@ -51,8 +52,10 @@ import com.fleaudie.novashop.core.designsystem.components.NovaBottomBar
                     OnboardingScreen(onboarding::finish)
                 }
             }
-            composable<Home> { HomeRoute(openBag = { nav.navigate(Bag) }) }
-            composable<Explore> { PlaceholderScreen("Explore") }
+            composable<Home> { DiscoveryRoute("Home", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }, openBag = { nav.navigate(Bag) }) }
+            composable<Explore> { DiscoveryRoute("Explore", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
+            composable<Search> { DiscoveryRoute("Search", back = { nav.popBackStack() }, openSearch = {}, openCatalog = { nav.navigate(Catalog(it)) }) }
+            composable<Catalog> { entry -> DiscoveryRoute("Catalog", category = entry.toRoute<Catalog>().category, back = { nav.popBackStack() }, openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
             composable<Saved> { PlaceholderScreen("Saved") }
             composable<Profile> { PlaceholderScreen("Profile") }
             composable<Bag> { Column(Modifier.fillMaxSize().padding(20.dp)) { TextButton(onClick = { nav.popBackStack() }) { Text("Back") }; PlaceholderScreen("Shopping bag") } }

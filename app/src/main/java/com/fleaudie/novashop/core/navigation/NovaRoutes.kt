@@ -7,3 +7,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object Saved
 @Serializable data object Profile
 @Serializable data object Bag
+
+@Serializable data object Search
+@Serializable data class Catalog(val category: String = "")
