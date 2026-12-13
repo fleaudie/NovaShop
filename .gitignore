@@ -13,3 +13,12 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local release credentials and generated artifacts
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+*.apk
+*.aab
+**/build/

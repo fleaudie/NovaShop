@@ -3,8 +3,8 @@
 
     <style name="Theme.NovaShop" parent="android:Theme.Material.Light.NoActionBar" />
     <style name="Theme.NovaShop.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#B75E42</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenBackground">#93452F</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_nova_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.NovaShop</item>
     </style>
 </resources>
