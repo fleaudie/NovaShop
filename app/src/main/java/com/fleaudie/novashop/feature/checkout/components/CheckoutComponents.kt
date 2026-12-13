@@ -10,9 +10,9 @@ import androidx.compose.ui.unit.dp
 import com.fleaudie.novashop.domain.model.CheckoutTotals
 import com.fleaudie.novashop.feature.bag.components.*
 @Composable fun CheckoutSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge); content()
+            Text(title, style = MaterialTheme.typography.titleLarge); HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant); content()
         }
     }
 }
@@ -29,6 +29,6 @@ import com.fleaudie.novashop.feature.bag.components.*
         TotalLine("Subtotal", money(totals.subtotal)); TotalLine("Product discounts", "−" + money(totals.productDiscount))
         if (totals.promoDiscount > 0) TotalLine("Promotion", "−" + money(totals.promoDiscount))
         TotalLine("Delivery", if (totals.shipping == 0L) "Free" else money(totals.shipping))
-        HorizontalDivider(); TotalLine("Total · USD", money(totals.total))
+        HorizontalDivider(); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Total · USD", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f)); Text(money(totals.total), style = MaterialTheme.typography.headlineSmall) }
     }
 }

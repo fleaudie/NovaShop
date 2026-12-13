@@ -53,7 +53,7 @@ import com.fleaudie.novashop.domain.model.Appearance
 @Composable private fun SettingsLink(title: String, subtitle: String, click: () -> Unit) {
     OutlinedCard(onClick = click, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(subtitle, style = MaterialTheme.typography.bodySmall) }
+            Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Icon(Icons.Outlined.ChevronRight, null)
         }
     }

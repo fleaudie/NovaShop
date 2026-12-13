@@ -2,6 +2,14 @@ package com.fleaudie.novashop.feature.productdetail.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,8 +60,40 @@ fun ProductGallery(images: List<String>, title: String) {
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
                     TextButton(onClick = { expanded = false }) { Text("Close") }
                 }
-                HorizontalPager(fullPager, Modifier.weight(1f).fillMaxWidth()) { page ->
-                    GalleryPhoto(photos[page], "$title image ${page + 1}", Modifier.fillMaxSize())
+                var scale by remember(fullPager.currentPage) { mutableFloatStateOf(1f) }
+                var offset by remember(fullPager.currentPage) { mutableStateOf(Offset.Zero) }
+                HorizontalPager(fullPager, Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = scale <= 1f) { page ->
+                    if (page == fullPager.currentPage) {
+                        BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))) {
+                            val width = constraints.maxWidth.toFloat()
+                            val height = constraints.maxHeight.toFloat()
+                            fun clamp(value: Offset, zoom: Float): Offset {
+                                val x = width * (zoom - 1f) / 2f
+                                val y = height * (zoom - 1f) / 2f
+                                return Offset(value.x.coerceIn(-x, x), value.y.coerceIn(-y, y))
+                            }
+                            val transform = rememberTransformableState { zoom, pan, _ ->
+                                val next = (scale * zoom).coerceIn(1f, 4f)
+                                offset = clamp(offset + pan, next)
+                                scale = next
+                            }
+                            Box(Modifier.fillMaxSize()
+                                .pointerInput(page) { detectTapGestures(onDoubleTap = {
+                                    scale = if (scale > 1f) 1f else 2.5f
+                                    offset = Offset.Zero
+                                }) }
+                                .transformable(transform, canPan = { scale > 1f })) {
+                                GalleryPhoto(photos[page], "$title image ${page + 1}", Modifier.fillMaxSize().graphicsLayer {
+                                    scaleX = scale; scaleY = scale
+                                    translationX = offset.x; translationY = offset.y
+                                })
+                            }
+                        }
+                    } else GalleryPhoto(photos[page], "$title image ${page + 1}", Modifier.fillMaxSize())
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Pinch or double-tap to zoom", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { scale = 1f; offset = Offset.Zero }, enabled = scale > 1f) { Text("Reset zoom") }
                 }
                 Text("${fullPager.currentPage + 1} / ${photos.size}", Modifier.padding(16.dp), style = MaterialTheme.typography.labelLarge)
                 LaunchedEffect(fullPager.currentPage) { scope.launch { pager.scrollToPage(fullPager.currentPage.coerceIn(0, photos.lastIndex)) } }
@@ -64,7 +104,7 @@ fun ProductGallery(images: List<String>, title: String) {
 
 @Composable
 private fun GalleryPhoto(url: String, description: String, modifier: Modifier) {
-    AsyncImage(url, description, modifier, contentScale = ContentScale.Fit,
+    AsyncImage(ImageRequest.Builder(LocalContext.current).data(url).crossfade(true).build(), description, modifier, contentScale = ContentScale.Fit,
         placeholder = androidx.compose.ui.res.painterResource(android.R.drawable.ic_menu_gallery),
         error = androidx.compose.ui.res.painterResource(android.R.drawable.ic_menu_gallery))
 }

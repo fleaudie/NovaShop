@@ -1,6 +1,9 @@
 package com.fleaudie.novashop.core.navigation
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -34,7 +37,11 @@ import com.fleaudie.novashop.core.designsystem.components.NovaBottomBar
             when (index) { 0 -> nav.navigate(Home, options); 1 -> nav.navigate(Explore, options); 2 -> nav.navigate(Saved, options); 3 -> nav.navigate(Profile, options) }
         }
     }) { padding ->
-        NavHost(nav, startDestination = Splash, modifier = Modifier.padding(padding)) {
+        NavHost(nav, startDestination = Splash, modifier = Modifier.padding(padding),
+            enterTransition = { fadeIn(tween(180)) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(180)) },
+            popExitTransition = { fadeOut(tween(120)) }) {
             composable<Splash> {
                 LaunchedEffect(seen) {
                     when (seen) {

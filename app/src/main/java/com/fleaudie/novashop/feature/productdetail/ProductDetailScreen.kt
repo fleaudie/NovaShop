@@ -7,6 +7,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import com.fleaudie.novashop.feature.discovery.components.DiscoveryProductCard
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.fleaudie.novashop.core.designsystem.components.rememberChangePulse
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
@@ -18,12 +22,16 @@ import java.util.Locale
 @Composable fun ProductDetailScreen(state: ProductDetailUiState, action: (ProductDetailAction) -> Unit, back: () -> Unit, openProduct: (Int) -> Unit = {}, openBag: () -> Unit = {}, bagCount: Int = 0) {
     val colors = MaterialTheme.colorScheme
     val detail = state.detail
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(state.bagMessage) {
+        if (state.bagMessage == "Added to your bag.") haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(back) { Icon(Icons.Outlined.ArrowBack, "Back") }
             Text("THE PRODUCT EDIT", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp)
             com.fleaudie.novashop.feature.bag.components.BagIcon(bagCount, openBag)
-            if (detail != null) IconButton({ action(ProductDetailAction.Toggle(detail.product)) }) { Icon(if (detail.product.id in state.saved) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, if (detail.product.id in state.saved) "Remove favorite" else "Save favorite", tint = colors.primary) }
+            if (detail != null) IconButton({ action(ProductDetailAction.Toggle(detail.product)) }) { Icon(if (detail.product.id in state.saved) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, if (detail.product.id in state.saved) "Remove favorite" else "Save favorite", modifier = rememberChangePulse(detail.product.id in state.saved), tint = colors.primary) }
         }
         if (state.engagementError) Text("Could not update saved items. Try again.", color = colors.error)
         if (state.loading && detail == null) {
@@ -53,13 +61,13 @@ import java.util.Locale
             item { ProductGallery(detail.images.ifEmpty { listOf(detail.product.thumbnail) }, detail.product.title) }
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text((detail.brand ?: detail.product.category.replace('-', ' ')).uppercase(Locale.US), color = colors.primary, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
-                Text(detail.product.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(detail.product.title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(String.format(Locale.US, "$%.2f", detail.product.price), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(String.format(Locale.US, "$%.2f", detail.product.price), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     if (detail.product.discountPercentage > 0) Surface(color = colors.primaryContainer, shape = RoundedCornerShape(8.dp)) { Text(String.format(Locale.US, "%.0f%% off", detail.product.discountPercentage), Modifier.padding(8.dp), color = colors.onPrimaryContainer) }
                 }
                 Text(String.format(Locale.US, "★ %.1f  ·  %d reviews", detail.product.rating, detail.reviews.size), color = colors.primary)
-                Text(if (detail.stock > 0) "In stock · ${detail.stock} available" else "Out of stock", color = if (detail.stock > 0) colors.onSurfaceVariant else colors.error)
+                Text(if (detail.stock > 0) "In stock · ${detail.stock} available" else "Out of stock", color = if (detail.stock > 0) colors.tertiary else colors.error)
             } }
             item { HorizontalDivider(); Spacer(Modifier.height(12.dp)); Text("The details", style = MaterialTheme.typography.titleLarge); Spacer(Modifier.height(8.dp)); Text(detail.description, style = MaterialTheme.typography.bodyLarge) }
             item { Surface(color = colors.secondaryContainer, shape = RoundedCornerShape(20.dp)) { Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -79,7 +87,7 @@ import java.util.Locale
         }
         if (detail != null) {
             state.bagMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            Button(onClick = { action(ProductDetailAction.AddToBag) }, enabled = detail.stock > 0 && !state.bagBusy, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(52.dp)) { Text(if (state.bagBusy) "Adding…" else if (detail.stock <= 0) "Out of stock" else "Add to bag") }
+            Button(onClick = { action(ProductDetailAction.AddToBag) }, enabled = detail.stock > 0 && !state.bagBusy, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 56.dp)) { Text(if (state.bagBusy) "Adding…" else if (detail.stock <= 0) "Out of stock" else "Add to bag") }
         }
     }
 }

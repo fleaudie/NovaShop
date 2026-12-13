@@ -22,6 +22,10 @@ import com.fleaudie.novashop.feature.bag.components.money
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(back, enabled = !state.submitting) { Icon(Icons.Outlined.ArrowBack, "Back") }; Text("THE FINAL EDIT", letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium) }
         Text(if (state.review) "Review your order" else "Checkout", style = MaterialTheme.typography.headlineLarge)
         Text(if (state.review) "02 / 02 · Review" else "01 / 02 · Delivery & payment", color = MaterialTheme.colorScheme.primary)
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinearProgressIndicator(progress = { 1f }, modifier = Modifier.weight(1f))
+            LinearProgressIndicator(progress = { if (state.review) 1f else 0f }, modifier = Modifier.weight(1f))
+        }
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             state.error != null -> Column { Text(state.error, color = MaterialTheme.colorScheme.error); Button(onClick = { action(CheckoutAction.Retry) }) { Text("Retry") } }
@@ -69,7 +73,7 @@ import com.fleaudie.novashop.feature.bag.components.money
                 }
                 Surface(color = MaterialTheme.colorScheme.surface) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                        Button(onClick = { action(if (state.review) CheckoutAction.PlaceOrder else CheckoutAction.Review) }, enabled = !state.submitting && state.stockValid, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { action(if (state.review) CheckoutAction.PlaceOrder else CheckoutAction.Review) }, enabled = !state.submitting && state.stockValid, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                             if (state.submitting) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)); Text("Verifying order…") }
                             else Text(if (state.review) "Place demo order · ${money(state.totals.total)}" else "Review order · ${money(state.totals.total)}")
                         }

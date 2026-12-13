@@ -4,7 +4,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,8 +26,8 @@ import com.fleaudie.novashop.domain.model.*
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp)) { Box(contentAlignment = Alignment.Center) { Text((profile.first.take(1)+profile.last.take(1)).uppercase().ifBlank { "N" }, style = MaterialTheme.typography.headlineMedium) } }
                         Text(profile.name.ifBlank { "Welcome to NovaShop" }, style = MaterialTheme.typography.headlineSmall)
-                        Text(profile.email.ifBlank { "Make your shopping experience yours." })
-                        OutlinedButton(onClick = edit) { Text("Edit profile") }
+                        Text(profile.email.ifBlank { "Make your shopping experience yours." }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        OutlinedButton(onClick = edit, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Edit profile") }
                     }
                 }
                 AccountLink("My orders", "Your purchases and order history", orders)
@@ -81,4 +81,4 @@ import com.fleaudie.novashop.domain.model.*
     }
 }
 @Composable private fun AccountField(label: String, value: String, error: Boolean = false, change: (String) -> Unit) { OutlinedTextField(value, { change(it.take(200)) }, label = { Text(label) }, singleLine = true, isError = error, modifier = Modifier.fillMaxWidth()) }
-@Composable private fun AccountLink(title: String, subtitle: String, click: () -> Unit) { OutlinedCard(onClick = click, modifier = Modifier.fillMaxWidth()) { Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(subtitle, style = MaterialTheme.typography.bodySmall) }; Text("›", style = MaterialTheme.typography.headlineMedium) } } }
+@Composable private fun AccountLink(title: String, subtitle: String, click: () -> Unit) { OutlinedCard(onClick = click, modifier = Modifier.fillMaxWidth()) { Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) { Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) { Box(contentAlignment = Alignment.Center) { Icon(when(title) { "My orders" -> Icons.Outlined.ShoppingBag; "Saved addresses" -> Icons.Outlined.LocalShipping; else -> Icons.Outlined.Settings }, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) } }; Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }; Icon(Icons.Outlined.ChevronRight, null) } } }

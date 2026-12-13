@@ -10,8 +10,8 @@ import javax.inject.Singleton
     private val dao get() = db.engagement()
     private fun EngagementEntity.product() = Product(id,title,category,price,rating,thumbnail,discountPercentage)
     private fun Product.row(kind: String) = EngagementEntity(kind,id,title,category,price,rating,thumbnail,discountPercentage,System.currentTimeMillis())
-    override fun favorites() = dao.observe("favorite").map { rows -> rows.map { it.product() } }
-    override fun recent() = dao.observe("recent").map { rows -> rows.map { it.product() } }
+    override fun favorites() = dao.observeWithCatalog("favorite").map { rows -> rows.map { it.product() } }
+    override fun recent() = dao.observeWithCatalog("recent").map { rows -> rows.map { it.product() } }
     override suspend fun toggle(product: Product) = db.withTransaction {
         if (dao.exists("favorite", product.id)) dao.remove("favorite", product.id) else dao.insert(product.row("favorite"))
     }
