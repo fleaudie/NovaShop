@@ -1,0 +1,61 @@
+package com.fleaudie.novashop.core.navigation
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.*
+import com.fleaudie.novashop.feature.home.HomeRoute
+import com.fleaudie.novashop.feature.onboarding.*
+import com.fleaudie.novashop.feature.common.PlaceholderScreen
+import com.fleaudie.novashop.core.designsystem.components.NovaBottomBar
+
+@Composable fun NovaApp(onboarding: OnboardingViewModel = viewModel()) {
+    val seen by onboarding.seen.collectAsStateWithLifecycle()
+    val error by onboarding.error.collectAsStateWithLifecycle()
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val tabs = listOf(Home, Explore, Saved, Profile)
+    val selected = tabs.indexOfFirst { entry?.destination?.hasRoute(it::class) == true }
+    Scaffold(bottomBar = {
+        if (selected >= 0) NovaBottomBar(selected) { index ->
+            val options: androidx.navigation.NavOptionsBuilder.() -> Unit = { popUpTo<Home> { saveState = true }; launchSingleTop = true; restoreState = true }
+            when (index) { 0 -> nav.navigate(Home, options); 1 -> nav.navigate(Explore, options); 2 -> nav.navigate(Saved, options); 3 -> nav.navigate(Profile, options) }
+        }
+    }) { padding ->
+        NavHost(nav, startDestination = Splash, modifier = Modifier.padding(padding)) {
+            composable<Splash> {
+                LaunchedEffect(seen) {
+                    when (seen) {
+                        true -> nav.navigate(Home) { popUpTo<Splash> { inclusive = true } }
+                        false -> nav.navigate(Intro) { popUpTo<Splash> { inclusive = true } }
+                        null -> Unit
+                    }
+                }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    if (error) Button(onClick = onboarding::retry) { Text("Retry") }
+                    else Text("nova.shop", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            composable<Intro> {
+                LaunchedEffect(seen) { if (seen == true) nav.navigate(Home) { popUpTo<Intro> { inclusive = true } } }
+                Column {
+                    if (error) Text("Could not save preferences. Please try again.", color = MaterialTheme.colorScheme.error)
+                    OnboardingScreen(onboarding::finish)
+                }
+            }
+            composable<Home> { HomeRoute(openBag = { nav.navigate(Bag) }) }
+            composable<Explore> { PlaceholderScreen("Explore") }
+            composable<Saved> { PlaceholderScreen("Saved") }
+            composable<Profile> { PlaceholderScreen("Profile") }
+            composable<Bag> { Column(Modifier.fillMaxSize().padding(20.dp)) { TextButton(onClick = { nav.popBackStack() }) { Text("Back") }; PlaceholderScreen("Shopping bag") } }
+        }
+    }
+}
