@@ -4,7 +4,7 @@ import com.fleaudie.novashop.domain.model.Product
 enum class ProductSort(val label: String) { Recommended("Recommended"), PriceLow("Price: low to high"), PriceHigh("Price: high to low"), Rating("Top rated") }
 data class DiscoveryUiState(
     val all: List<Product> = emptyList(), val query: String = "", val category: String = "", val sort: ProductSort = ProductSort.Recommended,
-    val limit: Int = 20, val loading: Boolean = true, val error: Boolean = false, val saved: Set<Int> = emptySet()
+    val limit: Int = 20, val loading: Boolean = true, val error: Boolean = false, val saved: Set<Int> = emptySet(), val recent: List<Product> = emptyList(), val engagementError: Boolean = false
 ) {
     val categories get() = all.map { it.category }.distinct().sorted()
     val matches get() = all.filter { (category.isEmpty() || it.category == category) && it.title.contains(query.trim(), true) }.let { products ->

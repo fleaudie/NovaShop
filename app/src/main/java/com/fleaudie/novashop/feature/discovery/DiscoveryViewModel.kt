@@ -9,11 +9,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.*
 
 @HiltViewModel
-class DiscoveryViewModel @Inject constructor(private val repository: ProductRepository): ViewModel() {
+class DiscoveryViewModel @Inject constructor(private val repository: ProductRepository, private val engagement: com.fleaudie.novashop.domain.repository.EngagementRepository): ViewModel() {
     private val mutable = MutableStateFlow(DiscoveryUiState())
     val state = mutable.asStateFlow()
     private var refreshing = false
     init {
+        viewModelScope.launch { engagement.favorites().collect { rows -> mutable.update { it.copy(saved = rows.map { p -> p.id }.toSet()) } } }
+        viewModelScope.launch { engagement.recent().collect { rows -> mutable.update { it.copy(recent = rows) } } }
         viewModelScope.launch { repository.observeProducts().catch { mutable.update { it.copy(error = true, loading = false) } }.collect { products -> mutable.update { it.copy(all = products) } } }
         refresh()
     }
@@ -27,11 +29,16 @@ class DiscoveryViewModel @Inject constructor(private val repository: ProductRepo
     }
     fun onAction(action: DiscoveryAction) {
         if (action == DiscoveryAction.Refresh) { refresh(); return }
+        if (action is DiscoveryAction.Favorite) {
+            val product = (mutable.value.all + mutable.value.recent).firstOrNull { it.id == action.id } ?: return
+            viewModelScope.launch { try { engagement.toggle(product); mutable.update { it.copy(engagementError = false) } } catch (e: CancellationException) { throw e } catch (_: Exception) { mutable.update { it.copy(engagementError = true) } } }
+            return
+        }
         mutable.update { s -> when(action) {
             is DiscoveryAction.Query -> s.copy(query = action.value, limit = 20)
             is DiscoveryAction.Category -> s.copy(category = action.value, limit = 20)
             is DiscoveryAction.Sort -> s.copy(sort = action.value, limit = 20)
-            is DiscoveryAction.Favorite -> s.copy(saved = if(action.id in s.saved) s.saved - action.id else s.saved + action.id)
+            is DiscoveryAction.Favorite -> s
             DiscoveryAction.More -> s.copy(limit = s.limit + 20)
             DiscoveryAction.Refresh -> s
         } }

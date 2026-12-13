@@ -52,11 +52,12 @@ import com.fleaudie.novashop.core.designsystem.components.NovaBottomBar
                     OnboardingScreen(onboarding::finish)
                 }
             }
-            composable<Home> { DiscoveryRoute("Home", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }, openBag = { nav.navigate(Bag) }) }
-            composable<Explore> { DiscoveryRoute("Explore", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
-            composable<Search> { DiscoveryRoute("Search", back = { nav.popBackStack() }, openSearch = {}, openCatalog = { nav.navigate(Catalog(it)) }) }
-            composable<Catalog> { entry -> DiscoveryRoute("Catalog", category = entry.toRoute<Catalog>().category, back = { nav.popBackStack() }, openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
-            composable<Saved> { PlaceholderScreen("Saved") }
+            composable<Home> { DiscoveryRoute(openProduct = { nav.navigate(ProductDetails(it)) }, mode = "Home", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }, openBag = { nav.navigate(Bag) }) }
+            composable<Explore> { DiscoveryRoute(openProduct = { nav.navigate(ProductDetails(it)) }, mode = "Explore", openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
+            composable<Search> { DiscoveryRoute(openProduct = { nav.navigate(ProductDetails(it)) }, mode = "Search", back = { nav.popBackStack() }, openSearch = {}, openCatalog = { nav.navigate(Catalog(it)) }) }
+            composable<Catalog> { entry -> DiscoveryRoute(openProduct = { nav.navigate(ProductDetails(it)) }, mode = "Catalog", category = entry.toRoute<Catalog>().category, back = { nav.popBackStack() }, openSearch = { nav.navigate(Search) }, openCatalog = { nav.navigate(Catalog(it)) }) }
+            composable<ProductDetails> { com.fleaudie.novashop.feature.productdetail.ProductDetailRoute(back = { nav.popBackStack() }, openProduct = { nav.navigate(ProductDetails(it)) }) }
+            composable<Saved> { com.fleaudie.novashop.feature.saved.SavedRoute(openProduct = { nav.navigate(ProductDetails(it)) }, explore = { nav.navigate(Explore) { popUpTo<Home> { saveState = true }; launchSingleTop = true; restoreState = true } }) }
             composable<Profile> { PlaceholderScreen("Profile") }
             composable<Bag> { Column(Modifier.fillMaxSize().padding(20.dp)) { TextButton(onClick = { nav.popBackStack() }) { Text("Back") }; PlaceholderScreen("Shopping bag") } }
         }

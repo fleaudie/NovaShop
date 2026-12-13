@@ -23,9 +23,18 @@ object ProductModule {
         .baseUrl("https://dummyjson.com/").client(client)
         .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
         .build().create(ProductApi::class.java)
-    @Provides @Singleton fun database(@ApplicationContext context: Context): ProductDatabase = Room.databaseBuilder(context, ProductDatabase::class.java, "nova-products.db").build()
+    @Provides @Singleton fun database(@ApplicationContext context: Context): ProductDatabase = Room.databaseBuilder(context, ProductDatabase::class.java, "nova-products.db").addMigrations(object : androidx.room.migration.Migration(1, 2) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS product_details (id INTEGER NOT NULL PRIMARY KEY, payload TEXT NOT NULL)")
+        }
+    }, object : androidx.room.migration.Migration(2, 3) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS engagement (kind TEXT NOT NULL, id INTEGER NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, rating REAL NOT NULL, thumbnail TEXT NOT NULL, discountPercentage REAL NOT NULL, touched INTEGER NOT NULL, PRIMARY KEY(kind, id))")
+        }
+    }).build()
 }
 @Module @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds abstract fun engagement(implementation: com.fleaudie.novashop.data.repository.DefaultEngagementRepository): com.fleaudie.novashop.domain.repository.EngagementRepository
     @Binds abstract fun repository(implementation: DefaultProductRepository): ProductRepository
 }

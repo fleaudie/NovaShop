@@ -21,7 +21,7 @@ import com.fleaudie.novashop.domain.model.Product
 import com.fleaudie.novashop.feature.discovery.*
 import com.fleaudie.novashop.feature.discovery.components.*
 
-@Composable fun DiscoveryScreen(state: DiscoveryUiState, action: (DiscoveryAction) -> Unit, mode: String, back: () -> Unit, openSearch: () -> Unit, openCatalog: (String) -> Unit, openBag: () -> Unit) {
+@Composable fun DiscoveryScreen(state: DiscoveryUiState, action: (DiscoveryAction) -> Unit, mode: String, back: () -> Unit, openSearch: () -> Unit, openCatalog: (String) -> Unit, openBag: () -> Unit, openProduct: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var sortOpen by remember { mutableStateOf(false) }
     val grid = rememberLazyGridState()
@@ -55,6 +55,15 @@ import com.fleaudie.novashop.feature.discovery.components.*
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) { DiscoveryStatus(state, action) }
+        if (state.engagementError) item(span = { GridItemSpan(maxLineSpan) }) { Text("Could not update saved items. Try again.", color = colors.error) }
+        if (mode == "Home" && state.recent.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Recently viewed", style = MaterialTheme.typography.titleLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(state.recent, key = { it.id }) { product ->
+                    Box(Modifier.width(150.dp)) { DiscoveryProductCard(product, product.id in state.saved, { openProduct(product.id) }) { action(DiscoveryAction.Favorite(product.id)) } }
+                } }
+            }
+        }
         if(mode == "Explore") {
             items(state.categories, key = { it }) { category ->
                 Column(Modifier.clip(RoundedCornerShape(20.dp)).background(colors.secondaryContainer).clickable { openCatalog(category) }.padding(12.dp)) {
@@ -71,7 +80,7 @@ import com.fleaudie.novashop.feature.discovery.components.*
                     Box { TextButton({ sortOpen = true }) { Text(if (state.sort == ProductSort.Recommended) "Sort" else state.sort.label, maxLines = 1); Icon(Icons.Outlined.KeyboardArrowDown, null) }; DropdownMenu(sortOpen, { sortOpen = false }) { ProductSort.entries.forEach { sort -> DropdownMenuItem({ Text(sort.label) }, { action(DiscoveryAction.Sort(sort)); sortOpen = false }) } } }
                 }
             }
-            items(state.visible, key = { it.id }) { product -> DiscoveryProductCard(product, product.id in state.saved) { action(DiscoveryAction.Favorite(product.id)) } }
+            items(state.visible, key = { it.id }) { product -> DiscoveryProductCard(product, product.id in state.saved, open = { openProduct(product.id) }) { action(DiscoveryAction.Favorite(product.id)) } }
             if(state.visible.size < state.matches.size) item(span = { GridItemSpan(maxLineSpan) }) { OutlinedButton({ action(DiscoveryAction.More) }, Modifier.fillMaxWidth()) { Text("Load more") } }
         }
     }

@@ -9,5 +9,15 @@ data class ProductEntity(@PrimaryKey val id: Int, val title: String, val categor
     @Query("DELETE FROM products") suspend fun clear()
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(products: List<ProductEntity>)
 }
-@Database(entities = [ProductEntity::class], version = 1, exportSchema = false)
-abstract class ProductDatabase : RoomDatabase() { abstract fun products(): ProductDao }
+@Entity(tableName = "product_details")
+data class ProductDetailEntity(@PrimaryKey val id: Int, val payload: String)
+@Dao interface ProductDetailDao {
+    @Query("SELECT * FROM product_details WHERE id = :id") suspend fun get(id: Int): ProductDetailEntity?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(detail: ProductDetailEntity)
+}
+@Database(entities = [ProductEntity::class, ProductDetailEntity::class, EngagementEntity::class], version = 3, exportSchema = false)
+abstract class ProductDatabase : RoomDatabase() {
+    abstract fun products(): ProductDao
+    abstract fun details(): ProductDetailDao
+    abstract fun engagement(): EngagementDao
+}

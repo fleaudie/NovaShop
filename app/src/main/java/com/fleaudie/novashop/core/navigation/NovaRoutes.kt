@@ -8,5 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object Profile
 @Serializable data object Bag
 
+@Serializable data class ProductDetails(val id: Int)
 @Serializable data object Search
 @Serializable data class Catalog(val category: String = "")
