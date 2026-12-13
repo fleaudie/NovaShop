@@ -1,6 +1,8 @@
 package com.fleaudie.novashop.feature.checkout
 import com.fleaudie.novashop.domain.model.*
 sealed interface CheckoutAction {
+    data class SelectAddress(val value: SavedAddress): CheckoutAction
+    data object ManualAddress: CheckoutAction
     data class Address(val field: AddressField, val value: String): CheckoutAction
     data class Delivery(val value: DeliveryMethod): CheckoutAction
     data class Payment(val value: DemoPayment): CheckoutAction

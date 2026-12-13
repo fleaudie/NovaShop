@@ -39,6 +39,12 @@ import com.fleaudie.novashop.feature.bag.components.money
                         CheckoutSection("Your selections") { state.items.forEach { item -> Text("${item.quantity} × ${item.title}"); Text(money(item.subtotal - item.discount), color = MaterialTheme.colorScheme.primary) } }
                     } else {
                         CheckoutSection("Delivery address") {
+                            state.accountError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            if (state.savedAddresses.isNotEmpty()) {
+                                Text("Saved addresses", style = MaterialTheme.typography.titleSmall)
+                                state.savedAddresses.forEach { saved -> CheckoutChoice(saved.label + if (saved.primary) " · Default" else "", saved.address.street + ", " + saved.address.city, state.address == saved.address) { action(CheckoutAction.SelectAddress(saved)) } }
+                                TextButton(onClick = { action(CheckoutAction.ManualAddress) }) { Text("Enter a different address") }
+                            }
                             AddressField.entries.forEach { field ->
                                 val label = when(field) { AddressField.Name -> "Full name"; AddressField.Email -> "Email"; AddressField.Street -> "Street address"; AddressField.City -> "City"; AddressField.PostalCode -> "Postal code"; AddressField.Country -> "Country" }
                                 OutlinedTextField(value = state.address.value(field), onValueChange = { action(CheckoutAction.Address(field, it)) }, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth(), isError = field in state.addressErrors, supportingText = { state.addressErrors[field]?.let { Text(it) } }, keyboardOptions = KeyboardOptions(keyboardType = if (field == AddressField.Email) KeyboardType.Email else KeyboardType.Text))

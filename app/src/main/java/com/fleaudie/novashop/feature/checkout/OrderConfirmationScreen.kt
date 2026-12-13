@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fleaudie.novashop.domain.model.OrderReceipt
 import com.fleaudie.novashop.feature.bag.components.money
-@Composable fun OrderConfirmationScreen(receipt: OrderReceipt, continueShopping: () -> Unit) {
+@Composable fun OrderConfirmationScreen(receipt: OrderReceipt, continueShopping: () -> Unit, openOrder: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Spacer(Modifier.height(28.dp))
         Text("NOVA / THE FINAL EDIT", letterSpacing = 3.sp, style = MaterialTheme.typography.labelMedium)
@@ -32,6 +32,7 @@ import com.fleaudie.novashop.feature.bag.components.money
                 Text("Simulation only. No payment was collected.", style = MaterialTheme.typography.bodySmall)
             }
         }
+        OutlinedButton(onClick = openOrder, modifier = Modifier.fillMaxWidth()) { Text("View order details") }
         Button(onClick = continueShopping, modifier = Modifier.fillMaxWidth()) { Text("Continue shopping") }
     }
 }

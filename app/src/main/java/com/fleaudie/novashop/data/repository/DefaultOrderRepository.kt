@@ -4,9 +4,28 @@ import com.fleaudie.novashop.data.local.*
 import com.fleaudie.novashop.domain.model.*
 import com.fleaudie.novashop.domain.repository.*
 import javax.inject.Inject
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 import kotlin.math.roundToLong
 class DefaultOrderRepository @Inject constructor(private val db: ProductDatabase, private val products: ProductRepository): OrderRepository {
+    override fun observe() = db.orders().observe().map { rows ->
+        rows.map { row -> OrderRecord(row.id, row.createdAt, DeliveryAddress(row.name, row.email, row.street, row.city, row.postalCode, row.country), row.delivery, row.payment, row.promo, row.subtotal, row.discount, row.promoDiscount, row.shipping, row.total, OrderStatus.valueOf(row.status), db.orders().items(row.id).map { OrderLine(it.productId, it.title, it.thumbnail, it.quantity, it.unitCents, it.discount) }) }
+    }
+    override suspend fun cancel(id: String) {
+        check(db.orders().cancel(id) == 1) { "This order cannot be cancelled." }
+    }
+    override suspend fun reorder(order: OrderRecord) {
+        val fresh = order.items.map { it to products.refreshDetail(it.productId) }
+        db.withTransaction {
+            val bag = db.bag()
+            fresh.forEach { (line, detail) ->
+                val p = detail.product
+                val quantity = (bag.get(p.id)?.quantity ?: 0) + line.quantity
+                require(quantity in 1..detail.stock) { "Not enough stock for ${p.title}. Your bag was not changed." }
+                bag.save(BagEntity(p.id, p.title, p.thumbnail, (p.price * 100).roundToLong(), p.discountPercentage, detail.stock, quantity))
+            }
+        }
+    }
     private fun BagEntity.domain() = BagItem(id, title, thumbnail, unitCents, discountPercent, stock, quantity)
     override suspend fun place(items: List<BagItem>, address: DeliveryAddress, delivery: DeliveryMethod, payment: DemoPayment, promo: Boolean): OrderReceipt {
         require(items.isNotEmpty() && address.errors().isEmpty())

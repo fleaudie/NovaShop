@@ -7,11 +7,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-@HiltViewModel class CheckoutViewModel @Inject constructor(private val repository: BagRepository, private val orders: com.fleaudie.novashop.domain.repository.OrderRepository): ViewModel() {
+@HiltViewModel class CheckoutViewModel @Inject constructor(private val repository: BagRepository, private val orders: com.fleaudie.novashop.domain.repository.OrderRepository, private val accountRepository: com.fleaudie.novashop.domain.repository.AccountRepository): ViewModel() {
     private val mutable = MutableStateFlow(CheckoutUiState())
     val state = mutable.asStateFlow()
+    private var account = com.fleaudie.novashop.domain.model.Account()
+    private var addressTouched = false
+    private fun defaults(): com.fleaudie.novashop.domain.model.DeliveryAddress = account.addresses.firstOrNull { it.primary }?.address ?: com.fleaudie.novashop.domain.model.DeliveryAddress(name = account.profile.name, email = account.profile.email)
+    fun prepare() { if (!addressTouched && mutable.value.receipt == null && !mutable.value.review) mutable.update { it.copy(address = defaults()) } }
     private var observer: Job? = null
-    init { observe() }
+    init { observe(); viewModelScope.launch {
+        try { accountRepository.observe().collect { value -> account = value; mutable.update { it.copy(savedAddresses = value.addresses) }; prepare() } }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { mutable.update { it.copy(accountError = "Saved addresses unavailable. Enter your address manually.") } }
+    } }
     private fun observe() {
         observer?.cancel()
         observer = viewModelScope.launch {
@@ -28,7 +35,8 @@ import kotlinx.coroutines.flow.*
         viewModelScope.launch {
             try {
                 val receipt = orders.place(s.items, s.address, s.delivery, s.payment, s.promoApplied)
-                mutable.value = CheckoutUiState(loading = false, receipt = receipt)
+                addressTouched = false
+                mutable.value = CheckoutUiState(loading = false, receipt = receipt, savedAddresses = account.addresses)
             } catch (e: CancellationException) { throw e }
             catch (e: com.fleaudie.novashop.domain.model.OrderValidationException) {
                 mutable.update { it.copy(submitting = false, review = false, orderError = e.message) }
@@ -42,7 +50,10 @@ import kotlinx.coroutines.flow.*
         if (action == CheckoutAction.PlaceOrder) { place(); return }
         if (action == CheckoutAction.DismissReceipt) { mutable.update { it.copy(receipt = null) }; return }
         if (action == CheckoutAction.Retry) { observe(); return }
+        if (action is CheckoutAction.Address || action is CheckoutAction.SelectAddress || action == CheckoutAction.ManualAddress) addressTouched = true
         mutable.update { s -> when (action) {
+            is CheckoutAction.SelectAddress -> s.copy(address = action.value.address, validate = false, review = false)
+            CheckoutAction.ManualAddress -> s.copy(address = com.fleaudie.novashop.domain.model.DeliveryAddress(name = account.profile.name, email = account.profile.email), validate = false, review = false)
             is CheckoutAction.Address -> s.copy(address = s.address.change(action.field, action.value.take(200)))
             is CheckoutAction.Delivery -> s.copy(delivery = action.value)
             is CheckoutAction.Payment -> s.copy(payment = action.value)

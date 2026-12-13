@@ -19,6 +19,9 @@ private val Context.novaStore by preferencesDataStore(
 class NovaPreferences @Inject constructor(@ApplicationContext context: Context) {
     private val store = context.novaStore
     private val seen = booleanPreferencesKey("seen")
+    private val theme = androidx.datastore.preferences.core.stringPreferencesKey("appearance")
+    val appearance = store.data.map { com.fleaudie.novashop.domain.model.Appearance.fromStored(it[theme]) }
+    suspend fun setAppearance(value: com.fleaudie.novashop.domain.model.Appearance) { store.edit { it[theme] = value.name } }
     val onboardingSeen = store.data.map { it[seen] ?: false }
     suspend fun completeOnboarding() { store.edit { it[seen] = true } }
 }

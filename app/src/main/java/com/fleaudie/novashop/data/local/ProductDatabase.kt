@@ -15,8 +15,9 @@ data class ProductDetailEntity(@PrimaryKey val id: Int, val payload: String)
     @Query("SELECT * FROM product_details WHERE id = :id") suspend fun get(id: Int): ProductDetailEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(detail: ProductDetailEntity)
 }
-@Database(entities = [ProductEntity::class, ProductDetailEntity::class, EngagementEntity::class, BagEntity::class, OrderEntity::class, OrderItemEntity::class], version = 5, exportSchema = false)
+@Database(entities = [ProductEntity::class, ProductDetailEntity::class, EngagementEntity::class, BagEntity::class, OrderEntity::class, OrderItemEntity::class, ProfileEntity::class, AddressEntity::class], version = 7, exportSchema = false)
 abstract class ProductDatabase : RoomDatabase() {
+    abstract fun account(): AccountDao
     abstract fun products(): ProductDao
     abstract fun details(): ProductDetailDao
     abstract fun engagement(): EngagementDao

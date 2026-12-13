@@ -5,6 +5,7 @@ data class CheckoutUiState(
     val address: DeliveryAddress = DeliveryAddress(), val delivery: DeliveryMethod = DeliveryMethod.Standard,
     val payment: DemoPayment = DemoPayment.DemoCard, val promoInput: String = "", val promoApplied: Boolean = false,
     val submitting: Boolean = false, val orderError: String? = null, val receipt: OrderReceipt? = null,
+    val savedAddresses: List<SavedAddress> = emptyList(), val accountError: String? = null,
     val promoError: String? = null, val validate: Boolean = false, val review: Boolean = false
 ) {
     val totals get() = CheckoutTotals.from(items, promoApplied, delivery)
