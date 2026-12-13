@@ -31,10 +31,21 @@ object ProductModule {
         override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
             db.execSQL("CREATE TABLE IF NOT EXISTS engagement (kind TEXT NOT NULL, id INTEGER NOT NULL, title TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, rating REAL NOT NULL, thumbnail TEXT NOT NULL, discountPercentage REAL NOT NULL, touched INTEGER NOT NULL, PRIMARY KEY(kind, id))")
         }
+    }, object : androidx.room.migration.Migration(3, 4) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS bag (id INTEGER NOT NULL PRIMARY KEY, title TEXT NOT NULL, thumbnail TEXT NOT NULL, unitCents INTEGER NOT NULL, discountPercent REAL NOT NULL, stock INTEGER NOT NULL, quantity INTEGER NOT NULL)")
+        }
+    }, object : androidx.room.migration.Migration(4, 5) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS orders (id TEXT NOT NULL PRIMARY KEY, createdAt INTEGER NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, street TEXT NOT NULL, city TEXT NOT NULL, postalCode TEXT NOT NULL, country TEXT NOT NULL, delivery TEXT NOT NULL, payment TEXT NOT NULL, promo TEXT NOT NULL, subtotal INTEGER NOT NULL, discount INTEGER NOT NULL, promoDiscount INTEGER NOT NULL, shipping INTEGER NOT NULL, total INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS order_items (orderId TEXT NOT NULL, productId INTEGER NOT NULL, title TEXT NOT NULL, thumbnail TEXT NOT NULL, quantity INTEGER NOT NULL, unitCents INTEGER NOT NULL, discount INTEGER NOT NULL, PRIMARY KEY(orderId, productId), FOREIGN KEY(orderId) REFERENCES orders(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        }
     }).build()
 }
 @Module @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds abstract fun orders(implementation: com.fleaudie.novashop.data.repository.DefaultOrderRepository): com.fleaudie.novashop.domain.repository.OrderRepository
+    @Binds abstract fun bag(implementation: com.fleaudie.novashop.data.repository.DefaultBagRepository): com.fleaudie.novashop.domain.repository.BagRepository
     @Binds abstract fun engagement(implementation: com.fleaudie.novashop.data.repository.DefaultEngagementRepository): com.fleaudie.novashop.domain.repository.EngagementRepository
     @Binds abstract fun repository(implementation: DefaultProductRepository): ProductRepository
 }

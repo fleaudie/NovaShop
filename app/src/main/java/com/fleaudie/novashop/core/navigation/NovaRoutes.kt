@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object Saved
 @Serializable data object Profile
 @Serializable data object Bag
+@Serializable data object Checkout
 
 @Serializable data class ProductDetails(val id: Int)
 @Serializable data object Search

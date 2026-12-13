@@ -21,7 +21,7 @@ import com.fleaudie.novashop.domain.model.Product
 import com.fleaudie.novashop.feature.discovery.*
 import com.fleaudie.novashop.feature.discovery.components.*
 
-@Composable fun DiscoveryScreen(state: DiscoveryUiState, action: (DiscoveryAction) -> Unit, mode: String, back: () -> Unit, openSearch: () -> Unit, openCatalog: (String) -> Unit, openBag: () -> Unit, openProduct: (Int) -> Unit) {
+@Composable fun DiscoveryScreen(state: DiscoveryUiState, action: (DiscoveryAction) -> Unit, mode: String, back: () -> Unit, openSearch: () -> Unit, openCatalog: (String) -> Unit, openBag: () -> Unit, openProduct: (Int) -> Unit, bagCount: Int = 0) {
     val colors = MaterialTheme.colorScheme
     var sortOpen by remember { mutableStateOf(false) }
     val grid = rememberLazyGridState()
@@ -36,7 +36,7 @@ import com.fleaudie.novashop.feature.discovery.components.*
                     Text(if(mode == "Home") "nova.shop" else if(mode == "Catalog" && state.category.isNotEmpty()) state.category.categoryLabel() else mode, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                     Text(if(mode == "Home") "THE GOOD LIFE, CURATED" else "FIND YOUR EVERYDAY FAVORITES", fontSize = 10.sp, letterSpacing = 1.sp, color = colors.onSurfaceVariant)
                 }
-                if(mode == "Home") IconButton(openBag) { Icon(Icons.Outlined.ShoppingBag, "Shopping bag") }
+                if(mode == "Home") com.fleaudie.novashop.feature.bag.components.BagIcon(bagCount, openBag)
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {

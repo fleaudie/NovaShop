@@ -8,7 +8,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-@HiltViewModel class ProductDetailViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val repository: ProductRepository, private val engagement: com.fleaudie.novashop.domain.repository.EngagementRepository): ViewModel() {
+@HiltViewModel class ProductDetailViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val repository: ProductRepository, private val bag: com.fleaudie.novashop.domain.repository.BagRepository, private val engagement: com.fleaudie.novashop.domain.repository.EngagementRepository): ViewModel() {
     private val id = savedStateHandle.toRoute<ProductDetails>().id
     private val mutable = MutableStateFlow(ProductDetailUiState())
     val state = mutable.asStateFlow()
@@ -20,6 +20,18 @@ import kotlinx.coroutines.flow.*
         load()
     }
     fun onAction(action: ProductDetailAction) { when (action) {
+        ProductDetailAction.AddToBag -> {
+            val detail = state.value.detail ?: return
+            if (state.value.bagBusy || detail.stock <= 0) return
+            mutable.update { it.copy(bagBusy = true, bagMessage = null) }
+            viewModelScope.launch {
+                try { bag.add(detail); mutable.update { it.copy(bagMessage = "Added to your bag.") } }
+                catch (e: CancellationException) { throw e }
+                catch (e: IllegalArgumentException) { mutable.update { it.copy(bagMessage = e.message) } }
+                catch (_: Exception) { mutable.update { it.copy(bagMessage = "Could not add item. Try again.") } }
+                finally { mutable.update { it.copy(bagBusy = false) } }
+            }
+        }
         ProductDetailAction.Retry -> load()
         is ProductDetailAction.Toggle -> viewModelScope.launch { try { engagement.toggle(action.product); mutable.update { it.copy(engagementError = false) } } catch (e: CancellationException) { throw e } catch (_: Exception) { mutable.update { it.copy(engagementError = true) } } }
     } }

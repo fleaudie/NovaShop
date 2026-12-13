@@ -15,13 +15,14 @@ import androidx.compose.ui.unit.sp
 import com.fleaudie.novashop.feature.productdetail.components.ProductGallery
 import java.util.Locale
 
-@Composable fun ProductDetailScreen(state: ProductDetailUiState, action: (ProductDetailAction) -> Unit, back: () -> Unit, openProduct: (Int) -> Unit = {}) {
+@Composable fun ProductDetailScreen(state: ProductDetailUiState, action: (ProductDetailAction) -> Unit, back: () -> Unit, openProduct: (Int) -> Unit = {}, openBag: () -> Unit = {}, bagCount: Int = 0) {
     val colors = MaterialTheme.colorScheme
     val detail = state.detail
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(back) { Icon(Icons.Outlined.ArrowBack, "Back") }
             Text("THE PRODUCT EDIT", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp)
+            com.fleaudie.novashop.feature.bag.components.BagIcon(bagCount, openBag)
             if (detail != null) IconButton({ action(ProductDetailAction.Toggle(detail.product)) }) { Icon(if (detail.product.id in state.saved) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, if (detail.product.id in state.saved) "Remove favorite" else "Save favorite", tint = colors.primary) }
         }
         if (state.engagementError) Text("Could not update saved items. Try again.", color = colors.error)
@@ -48,7 +49,7 @@ import java.util.Locale
                 }
             }
         }
-        if (detail != null) LazyColumn(contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        if (detail != null) LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item { ProductGallery(detail.images.ifEmpty { listOf(detail.product.thumbnail) }, detail.product.title) }
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text((detail.brand ?: detail.product.category.replace('-', ' ')).uppercase(Locale.US), color = colors.primary, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
@@ -75,6 +76,10 @@ import java.util.Locale
                     } }
                 }
             }
+        }
+        if (detail != null) {
+            state.bagMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Button(onClick = { action(ProductDetailAction.AddToBag) }, enabled = detail.stock > 0 && !state.bagBusy, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(52.dp)) { Text(if (state.bagBusy) "Adding…" else if (detail.stock <= 0) "Out of stock" else "Add to bag") }
         }
     }
 }
